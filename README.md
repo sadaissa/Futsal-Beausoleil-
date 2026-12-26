@@ -166,6 +166,9 @@ aucun identifiant de compte (ADMIN compris) n’est exposé dans l’interface j
   **brouillon**, visible seulement dans l’ADMIN. Les joueurs ne voient rien (page Mensuel, badges ⭐ / 🦺, équipe du
   mois) tant que l’ADMIN n’a pas appuyé sur **« Publier »**. Un rappel s’affiche sur le tableau de bord, et la
   publication peut être retirée.
+- **Photos du mois** : dans `/admin/rewards`, l’ADMIN peut ajouter une photo pour le Joueur du mois (affichée sur sa
+  carte POTM) et pour le porteur du dossard (affichée en grand, encadrée de rouge, sur la page Mensuel). Le navigateur
+  réduit la photo avant l’envoi ; elle est stockée sur Vercel Blob. Sans photo, la carte reprend la photo de profil.
 - L’ADMIN peut relancer le calcul d’un mois depuis `/admin/rewards` (ex. après une session publiée en retard) ; un mois
   déjà publié reste publié.
 
