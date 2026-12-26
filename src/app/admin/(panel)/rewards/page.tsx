@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { Badge } from "@/components/ui/Badge";
 import { ComputeMonthForm } from "@/components/admin/AdminForms";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
+import { MonthPhotoUploader } from "@/components/admin/MonthPhotoUploader";
 import { setMonthPublishedAction } from "@/actions/admin";
 import type { TeamOfMonthEntry } from "@/lib/rewards/monthly";
 
@@ -55,6 +56,22 @@ export default async function AdminRewardsPage() {
                   <div className="text-sm text-white/70">
                     🏆 Équipe du mois :{" "}
                     {(r.team as TeamOfMonthEntry[]).map((t) => `${names.get(t.playerId) ?? "?"} (${t.appearances}×)`).join(", ")}
+                  </div>
+                )}
+                {r.winner && r.loser && (
+                  <div className="mt-2 flex flex-wrap gap-4 rounded-xl bg-ink-900 p-3">
+                    <MonthPhotoUploader
+                      rewardId={r.id}
+                      kind="winner"
+                      label={`⭐ Photo de ${r.winner.nickname}`}
+                      photoUrl={r.winnerPhotoUrl}
+                    />
+                    <MonthPhotoUploader
+                      rewardId={r.id}
+                      kind="loser"
+                      label={`🦺 Photo de ${r.loser.nickname} (en dossard ?)`}
+                      photoUrl={r.loserPhotoUrl}
+                    />
                   </div>
                 )}
                 <div className="text-xs text-white/40">

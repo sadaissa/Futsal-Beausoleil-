@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/guards";
@@ -67,6 +68,8 @@ export default async function MonthlyPage() {
           loserCount={latest.loserCount}
           details={latest.details}
           winnerRating={POTM_RATING}
+          winnerPhotoUrl={latest.winnerPhotoUrl}
+          loserPhotoUrl={latest.loserPhotoUrl}
           winnerAppearances={winnerEntry?.appearances ?? latest.winnerCount ?? 0}
         />
       )}
@@ -86,7 +89,8 @@ export default async function MonthlyPage() {
               return {
                 key: t.playerId,
                 nickname: player?.nickname ?? "Joueur",
-                avatarUrl: player?.avatarUrl ?? null,
+                // Le Joueur du mois garde sa photo spéciale sur sa carte d'équipe.
+                avatarUrl: (t.playerId === latest.winnerId ? latest.winnerPhotoUrl : null) ?? player?.avatarUrl ?? null,
                 rating: monthRating(t),
                 ratingLabel: t.playerId === latest.winnerId ? "POTM" : "TOTM",
                 variant: "potm" as const,
@@ -144,6 +148,9 @@ function MonthHero(props: {
   details: unknown;
   winnerRating: number;
   winnerAppearances: number;
+  /** Photos spéciales ajoutées par l'ADMIN (sinon : photo de profil ou initiales). */
+  winnerPhotoUrl: string | null;
+  loserPhotoUrl: string | null;
 }) {
   const { month, winner, loser } = props;
   const reason = (props.details as { reason?: string | null } | null)?.reason;
@@ -162,7 +169,7 @@ function MonthHero(props: {
         {/* Carte spéciale « joueur du mois » (bleu ciel vers violet) */}
         <FutCard
           nickname={winner.nickname ?? "Joueur"}
-          avatarUrl={winner.avatarUrl}
+          avatarUrl={props.winnerPhotoUrl ?? winner.avatarUrl}
           rating={props.winnerRating}
           ratingLabel="POTM"
           variant="potm"
@@ -175,7 +182,23 @@ function MonthHero(props: {
       </section>
       <section className="panel flex flex-col items-center gap-3 border-boulet/40 bg-gradient-to-b from-boulet-dark/40 to-ink-800 text-center">
         <Badge tone="red">🦺 Dossard du mois {ofMonth(shiftMonthKey(month, 1), false)}</Badge>
-        <PlayerAvatar nickname={loser.nickname ?? "?"} avatarUrl={loser.avatarUrl} size={96} className="grayscale" />
+        {props.loserPhotoUrl ? (
+          // Photo spéciale du porteur du dossard (ajoutée par l'ADMIN).
+          <figure className="relative w-full max-w-xs -rotate-1 overflow-hidden rounded-2xl border-4 border-boulet shadow-boulet">
+            <Image
+              src={props.loserPhotoUrl}
+              alt={`${loser.nickname} avec le dossard`}
+              width={640}
+              height={800}
+              className="aspect-[4/5] w-full object-cover"
+            />
+            <figcaption className="absolute inset-x-0 bottom-0 bg-black/70 py-1.5 text-xs font-black uppercase tracking-wider text-red-300">
+              🦺 Joueur le plus nul du mois
+            </figcaption>
+          </figure>
+        ) : (
+          <PlayerAvatar nickname={loser.nickname ?? "?"} avatarUrl={loser.avatarUrl} size={96} className="grayscale" />
+        )}
         <div className="heading text-4xl text-red-300">{loser.nickname}</div>
         <div className="text-sm text-white/50">{props.loserCount} fois Boulet de la semaine</div>
         <p className="mt-2 rounded-xl border border-boulet/40 bg-black/40 px-4 py-3 text-sm text-white/80">
